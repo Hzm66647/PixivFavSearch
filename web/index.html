@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>PixivFavSearch</title>
+<!-- 移动端三件套：
+     ① viewport: 没有它手机按 980px 排版再把整页缩小, 字细如蚂蚁(实测 13px→实际视觉 5px)。
+        viewport-fit=cover 让页面延伸到刘海/圆角区, 配合 env(safe-area-inset-*) 内边距避让。
+     ② theme-color: 地址栏/状态栏跟随主题背景, 不再是一片白。
+     ③ mobile-web-app-capable: 加到主屏幕后以独立窗口打开, 没有浏览器地址栏。
+     maximum-scale 不禁用缩放 —— 禁缩放是反无障碍的, 宁可让用户能放大。 -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<!-- 图标 sprite（Lucide 风格线性图标，MIT）。用 <svg class="ico"><use href="#i-xxx"/></svg> 引用。
+     替代 emoji：跨系统渲染一致、可对齐基线、视觉重量统一。 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 21v-6" /> <path d="M12 21V3" /> <path d="M19 21V9" /></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
+  <!-- 翻页箭头（替代 ⏮◀▶⏭ 播放器符号） -->
+  <symbol id="i-pg-first" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5" /> <path d="m18 17-5-5 5-5" /></symbol>
+  <symbol id="i-pg-prev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+  <symbol id="i-pg-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+  <symbol id="i-pg-last" viewBox="0 0 24 24"><path d="m6 17 5-5-5-5" /> <path d="m13 17 5-5-5-5" /></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol>
+  <symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" /></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M7 3v18" /> <path d="M3 7.5h4" /> <path d="M3 12h18" /> <path d="M3 16.5h4" /> <path d="M17 3v18" /> <path d="M17 7.5h4" /> <path d="M17 16.5h4" /></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" /></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" /></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M4.929 4.929 19.07 19.071" /></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="m11 10 3 3" /> <path d="M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z" /> <path d="M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031" /></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></symbol>
+  <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M15 10v1" /> <path d="M7.528 20.472a1.6 1.6 0 0 1 2.277 0l1.057 1.056a1.6 1.6 0 0 0 2.276 0l1.057-1.056a1.6 1.6 0 0 1 2.277 0l1.114 1.114a1.4 1.4 0 0 0 2.414-1V10a8 8 0 0 0-16 0v10.586a1.4 1.4 0 0 0 2.414 1z" /> <path d="M9 10v1" /></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><path d="M12 20v2" /> <path d="M12 2v2" /> <path d="M17 20v2" /> <path d="M17 2v2" /> <path d="M2 12h2" /> <path d="M2 17h2" /> <path d="M2 7h2" /> <path d="M20 12h2" /> <path d="M20 17h2" /> <path d="M20 7h2" /> <path d="M7 20v2" /> <path d="M7 2v2" /> <rect x="4" y="4" width="16" height="16" rx="2" /> <rect x="8" y="8" width="8" height="8" rx="1" /></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 5v14a9 3 0 0 0 18 0V5" /> <path d="M3 12a9 3 0 0 0 18 0" /></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol>
+  <symbol id="i-inbox-x" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></symbol>
+</svg>
+
+
+<div class="safe-dot" id="safe-dot"><span class="dot"></span>安全模式</div>
+<div class="progress" id="prog"></div>
+<!-- 导入状态面板: 顶部 3px 细条看不清, 用这个显式告知进度/结果 -->
+<div class="imp-panel" id="imp-panel">
+  <div class="imp-head"><span class="imp-spin"></span><span id="imp-title">准备导入…</span></div>
+  <div class="imp-num" id="imp-num">—</div>
+  <div class="imp-track"><div class="imp-fill" id="imp-fill"></div></div>
+  <div class="imp-sub">
+    <span id="imp-stage">正在连接 Pixiv…</span>
+    <span class="imp-eta" id="imp-eta"></span>
+  </div>
+  <div class="imp-actions" id="imp-actions" style="display:none">
+    <button onclick="impPanelClose()">知道了</button>
+  </div>
+</div>
+
+<!-- 作者筛选提示条: 点某个作者后才出现, 点它清除筛选 -->
+<div class="author-chip" id="author-chip" onclick="clearAuthorFilter()" title="点这里清除作者筛选">
+  <svg class="ico ico-xs"><use href="#i-users"/></svg><span>作者：<b id="author-chip-t"></b></span><svg class="ico ico-xs ac-x"><use href="#i-x"/></svg>
+</div>
+
+<!-- 多选操作条: 只有进入多选模式才浮出来, 平时完全不占位 -->
+<div class="sel-bar" id="sel-bar">
+  <span class="sel-cnt">已选 <b id="sel-n">0</b> 件</span>
+  <button class="sel-btn" id="sel-all" onclick="selAll()">全选本页</button>
+  <button class="sel-btn" onclick="showTagsMulti()"><svg class="ico ico-xs"><use href="#i-bookmark"/></svg>加入收藏</button>
+  <button class="sel-btn" onclick="mtagOpenEditor()"><svg class="ico ico-xs"><use href="#i-file-text"/></svg>加标签</button>
+  <button class="sel-btn" onclick="selMarkHidden(true)"><svg class="ico ico-xs"><use href="#i-ban"/></svg>安全不可见</button>
+  <button class="sel-btn" onclick="selCopyLinks()" title="复制选中作品的链接"><svg class="ico ico-xs"><use href="#i-link"/></svg>复制链接</button>
+  <button class="sel-btn" onclick="selExport()" title="导出为 Markdown 清单（含标题/作者/链接）"><svg class="ico ico-xs"><use href="#i-download"/></svg>导出清单</button>
+  <button class="sel-btn ghost" onclick="togSelMode(false)">取消</button>
+</div>
+
+<!-- 手工标签编辑器: 多选后点「加标签」弹出。上面是新建输入框, 下面是全部已有标签,
+     每颗显示"这批选中里有多少条已经有它"(全有/部分/没有), 点一下就切换。 -->
+<div class="mtag-pop" id="mtag-pop">
+  <div class="mtag-hd"><b>手工标签</b><span id="mtag-cnt"></span>
+    <button class="mtag-x" onclick="mtagClose()" aria-label="关闭">×</button></div>
+  <div class="mtag-new">
+    <input id="mtag-input" type="text" placeholder="输入新标签，回车创建" autocomplete="off" onkeydown="if(event.key==='Enter'){mtagCreate();}">
+    <button class="mtag-mk" onclick="mtagCreate()">新建</button>
+  </div>
+  <div class="mtag-list" id="mtag-list"></div>
+  <div class="mtag-ft">
+    <button class="mtag-btn" onclick="mtagCommit('add')">加上去</button>
+    <button class="mtag-btn ghost" onclick="mtagCommit('remove')">摘掉</button>
+    <button class="mtag-btn ghost danger" onclick="mtagCommit('set')">改成只剩这些</button>
+  </div>
+</div>
+
+<!-- 灵动岛 -->
+<div class="island">
+  <button class="island-btn" onclick="togSearch()" title="搜索"><svg class="ico"><use href="#i-search"/></svg></button>
+  <span class="island-txt"><b>PixivFavSearch</b> · <span id="island-count">0</span><span id="island-unit"> 幅</span></span>
+  <div class="src-tabs" id="src-tabs"></div>
+  <span id="undo-hint" onclick="doUndo()" title="可撤销操作"></span>
+  <span id="redo-hint" onclick="doRedo()" title="可重做操作"></span>
+  <button class="island-btn" id="island-safe" onclick="togSafe()" title="安全模式"><svg class="ico"><use href="#i-shield"/></svg></button>
+  <button class="island-btn" id="island-sel" onclick="togSelMode()" title="多选管理"><svg class="ico"><use href="#i-check"/></svg></button>
+  <button class="island-btn" id="island-authors" onclick="togAuthorView()" title="按作者聚合查看"><svg class="ico"><use href="#i-users"/></svg></button>
+  <button class="island-btn" id="refresh-btn" onclick="refreshAll()" title="刷新 (F5)"><svg class="ico"><use href="#i-refresh"/></svg></button>
+  <button class="island-btn" id="island-import" onclick="doImport()" title="导入收藏"><svg class="ico"><use href="#i-download"/></svg></button>
+  <button class="island-btn" id="island-theme" onclick="togTheme()" title="主题色与背景"><svg class="ico"><use href="#i-palette"/></svg></button>
+  <!-- ===== 各页专属控件 (v1.14.0) —— 默认全隐藏，由 data-page 只显示对应那一个 ===== -->
+  <select class="island-sel" id="isl-fav-sel" onchange="islPickFav(this.value)"
+          title="快速切换收藏分组"><option value="">分组…</option></select>
+  <button class="island-btn" id="isl-stats-refresh" onclick="islRefreshStats()"
+          title="重新拉取统计数据"><svg class="ico"><use href="#i-refresh"/></svg></button>
+  <label class="island-find" id="isl-set-find" title="搜索设置项">
+    <svg class="ico"><use href="#i-search"/></svg>
+    <input id="isl-set-q" type="search" placeholder="搜索设置项…" autocomplete="off">
+  </label>
+  <button class="island-back" id="isl-back" onclick="go('search')" title="回到搜索页">
+    <svg class="ico"><use href="#i-arrow-left"/></svg>搜索
+  </button>
+</div>
+
+<!-- 本地媒体库筛选条：只在当前源是插件源时显示 -->
+<!-- 视图缩放百分比浮标 (Ctrl+滚轮时短暂出现) -->
+<div id="zoom-hud" aria-live="polite"></div>
+
+<!-- 本地媒体库问题诊断条: 只有确实存在坏文件时才显示 (JS 控制) -->
+<div class="lm-diag" id="lm-diag" style="display:none"></div>
+
+<!-- 本地媒体库筛选面板 (v1.22.11): 以前是一条常驻悬浮的 .lm-bar, 横在顶栏下面挡视野。
+     现在收进搜索框右端的「筛选」按钮里, 点开才出现 (同 .lm-pop.on), 关掉搜索框自动收起。
+     类型那组做成 chip: 「只看本地视频」就是 kind=video 的那个按钮。 -->
+<div class="lm-pop" id="lm-pop">
+  <select id="lm-kind" onchange="lmApply()" hidden>
+    <option value="">全部类型</option>
+    <option value="video">视频</option>
+    <option value="image">图片</option>
+    <option value="other">其他</option>
+  </select>
+  <div class="lm-row">
+    <span class="lm-lab">类型</span>
+    <div class="lm-chip on" id="lm-k-all" onclick="lmPickKind('')">全部</div>
+    <div class="lm-chip" id="lm-k-video" onclick="lmPickKind('video')"><svg class="ico ico-xs"><use href="#i-film"/></svg>只看视频</div>
+    <div class="lm-chip" id="lm-k-image" onclick="lmPickKind('image')">只看图片</div>
+    <div class="lm-chip" id="lm-k-other" onclick="lmPickKind('other')">只看其他</div>
+  </div>
+  <div class="lm-row">
+    <span class="lm-lab">筛选</span>
+    <div class="lm-chip" id="lm-wp" onclick="lmToggleWP()"><svg class="ico ico-xs"><use href="#i-image"/></svg>只看壁纸</div>
+    <div class="lm-chip" id="lm-nowall" onclick="lmToggleNoWall()" title="排除 Steam 创意工坊壁纸，只留你自己的收藏/下载"><svg class="ico ico-xs"><use href="#i-ban"/></svg>不看壁纸</div>
+    <div class="lm-chip" id="lm-zero" onclick="lmToggleZero()">只看 0 字节</div>
+    <div class="lm-chip" id="lm-nobad" onclick="lmToggleBad()" title="隐藏打不开 / 抽不出首帧的坏文件"><svg class="ico ico-xs"><use href="#i-ban"/></svg>隐藏坏文件</div>
+    <div class="lm-chip" id="lm-dir" onclick="lmToggleDir()" title="按磁盘目录浏览（只显示已收录的内容）"><svg class="ico ico-xs"><use href="#i-folder"/></svg>目录浏览</div>
+  </div>
+  <div class="lm-row">
+    <span class="lm-lab">范围</span>
+    <select id="lm-size" onchange="lmApply()">
+      <option value="0">大小不限</option>
+      <option value="1048576">≥ 1 MB</option>
+      <option value="10485760">≥ 10 MB</option>
+      <option value="104857600">≥ 100 MB</option>
+    </select>
+    <select id="lm-sort" onchange="lmApply()">
+      <option value="new">最新收藏优先</option>
+      <option value="old">最早收藏优先</option>
+      <option value="file">按文件时间</option>
+      <option value="name">按名称</option>
+      <option value="size">按大小</option>
+    </select>
+  </div>
+  <div class="lm-row lm-acts">
+    <button class="lm-btn" onclick="lmRescan()">重扫</button>
+    <button class="lm-btn danger" id="lm-trash-btn" onclick="lmTrash()">清理 0 字节</button>
+    <span class="lm-stat" id="lm-stat">加载中…</span>
+  </div>
+</div>
+
+<!-- 侧边栏 -->
+<nav class="sidebar" id="sidebar">
+  <span class="sb-ind" id="sb-ind" aria-hidden="true"></span>
+  <div class="sb-item active" onclick="go('search')"><span class="sb-ico"><svg class="ico"><use href="#i-search"/></svg></span><span class="sb-tip">搜索</span></div>
+  <div class="sb-item" onclick="go('fav')"><span class="sb-ico"><svg class="ico"><use href="#i-bookmark"/></svg></span><span class="sb-tip">收藏夹</span></div>
+  <div class="sb-item" onclick="go('stats')"><span class="sb-ico"><svg class="ico"><use href="#i-chart"/></svg></span><span class="sb-tip">统计</span></div>
+  <div class="sb-item" onclick="go('settings')"><span class="sb-ico"><svg class="ico"><use href="#i-settings"/></svg></span><span class="sb-tip">设置</span></div>
+</nav>
+
+<main class="main">
+  <div class="page active" id="pg-search">
+    <!-- 目录浏览: 面包屑 + 当前层统计 (只有开着「目录浏览」时才显示) -->
+    <div class="dir-bar" id="dir-bar">
+      <div class="dir-crumbs" id="dir-crumbs"></div>
+      <span class="dir-sum" id="dir-sum"></span>
+    </div>
+    <div class="dir-grid" id="dir-grid"></div>
+    <div class="masonry" id="wall"></div>
+</div>
+  <div class="page" id="pg-fav">
+    <div class="fav-top"><h2><svg class="ico ico-md"><use href="#i-star"/></svg>收藏夹</h2><button class="fav-add" onclick="newFolder()">+ 新建</button></div>
+    <div class="fav-grid" id="fav-grid"></div>
+  </div>
+  <div class="page" id="pg-fav-inner">
+    <button class="back-btn" onclick="go('fav')">← 返回</button>
+    <div class="inner-head">
+      <h2 id="inner-title"></h2>
+      <div class="inner-search">
+        <svg class="ico ico-xs"><use href="#i-search"/></svg>
+        <input id="inner-q" type="search" placeholder="在本分组里搜标题 / 作者…" oninput="filterInner()">
+        <button class="inner-q-x" id="inner-q-x" onclick="clearInnerQuery()" title="清空"><svg class="ico ico-xs"><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+    <div class="inner-meta" id="inner-meta"></div>
+    <div class="masonry" id="inner-wall"></div>
+  </div>
+  <div class="page" id="pg-stats">
+    <h2 style="margin-bottom:18px;display:flex;align-items:center;gap:9px"><svg class="ico ico-md"><use href="#i-chart"/></svg>收藏统计</h2>
+    <section class="st-sec">
+      <div class="st-h"><span class="st-no">01</span><h3>总体</h3><span class="st-sub" id="st-sub-total">&mdash;</span></div>
+      <div class="stats-overview" id="stats-overview"></div>
+    </section>
+    <section class="st-sec">
+      <div class="st-h"><span class="st-no">02</span><h3>年度趋势</h3><span class="st-sub" id="st-sub-year">点击柱子筛选该年份</span></div>
+      <div class="stats-bars" id="stats-years"></div>
+    </section>
+    <section class="st-sec">
+      <div class="st-h"><span class="st-no">03</span><h3>作者</h3><span class="st-sub" id="st-sub-au">点击查看该作者</span></div>
+      <div class="stats-list" id="stats-authors"></div>
+    </section>
+    <section class="st-sec">
+      <div class="st-h"><span class="st-no">04</span><h3>标签</h3><span class="st-sub">点击筛选该标签</span></div>
+      <div class="stats-tags" id="stats-tags"></div>
+    </section>
+  </div>
+  <div class="page" id="pg-settings">
+    <div class="set-layout">
+      <!-- 左侧小目录：粘在视口里，滚动时高亮当前分组（JS 用 IntersectionObserver 维护） -->
+      <nav class="set-nav" id="set-nav" aria-label="设置分类">
+        <div class="set-nav-q">
+          <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="set-nav-inp" type="text" placeholder="跳到分组…" autocomplete="off" spellcheck="false" aria-label="搜索设置项">
+          <button type="button" class="set-nav-clr" id="set-nav-clr" hidden aria-label="清空搜索"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="set-nav-g">常用</div>
+        <a href="#sg-safe" data-sg="sg-safe"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg><span class="tw"><b>安全</b><i>R-18 显示与手动隐藏</i></span></a>
+        <a href="#sg-fav" data-sg="sg-fav"><svg class="ico" aria-hidden="true"><use href="#i-bookmark"/></svg><span class="tw"><b>收藏</b><i>收藏夹与标签分类</i></span></a>
+        <a href="#sg-look" data-sg="sg-look"><svg class="ico" aria-hidden="true"><use href="#i-palette"/></svg><span class="tw"><b>外观</b><i>主题、背景与字号</i></span></a>
+        <a href="#sg-motion" data-sg="sg-motion"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"/></svg><span class="tw"><b>动效</b><i>5 个特效开关与浓度</i></span></a>
+        <a href="#sg-browse" data-sg="sg-browse"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><span class="tw"><b>浏览</b><i>缩放、翻页与吸顶</i></span></a>
+        <div class="set-nav-g">数据</div>
+        <a href="#sg-src" data-sg="sg-src"><svg class="ico" aria-hidden="true"><use href="#i-database"/></svg><span class="tw"><b>数据源</b><i>5 个插件与导入</i></span></a>
+        <a href="#sg-net" data-sg="sg-net"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg><span class="tw"><b>网络</b><i>代理、超时与重试</i></span></a>
+        <div class="set-nav-g">系统</div>
+        <a href="#sg-hk" data-sg="sg-hk"><svg class="ico" aria-hidden="true"><use href="#i-keyboard"/></svg><span class="tw"><b>快捷键</b><i>16 项自定义</i></span></a>
+        <a href="#sg-adv" data-sg="sg-adv"><svg class="ico" aria-hidden="true"><use href="#i-cpu"/></svg><span class="tw"><b>高级</b><i>调试工具与数据重置</i></span></a>
+        <div class="set-nav-g">帮助</div>
+        <a href="#sg-faq" data-sg="sg-faq"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span class="tw"><b>帮助与问答</b><i>26 条常见问题</i></span></a>
+        <a href="#sg-update" data-sg="sg-update"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span class="tw"><b>关于与更新</b><i>版本、更新与自启动</i></span></a>
+      </nav>
+
+      <div class="set-main">
+        <div class="stats">
+          <div class="stat"><div class="stat-v" id="set-works">—</div><div class="stat-l">收藏作品</div></div>
+          <div class="stat"><div class="stat-v" id="set-cols">—</div><div class="stat-l">收藏夹</div></div>
+          <div class="stat"><div class="stat-v" id="set-ver">—</div><div class="stat-l">版本</div></div>
+        </div>
+
+    <!-- v1.11.0: 安全模式提到最顶端。它是唯一一个"先决定看不看得到"的开关,
+         排在所有偏好之前 —— 用户明确要求过这个位置。 -->
+    <section class="set-group" id="sg-safe">
+      <h3 class="set-group-t danger"><svg class="gico"><use href="#i-shield"/></svg>安全<span class="cnt">先决定看不看得到</span></h3>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">安全模式</div><div class="set-desc">完全隐藏 R18 内容</div></div>
+        <div class="tog on" id="safe-tog" onclick="togSafe()"></div>
+      </div>
+    </section>
+
+    <section class="set-group" id="sg-fav">
+      <h3 class="set-group-t"><svg class="gico"><use href="#i-bookmark"/></svg>收藏<span class="cnt">收藏与导入</span></h3>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">导入 / 更新收藏</div><div class="set-desc">从 Pixiv 抓取最新收藏</div></div>
+        <button class="btn btn-primary" onclick="doImport();togTheme()">导入收藏</button>
+      </div>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">搜索</div><div class="set-desc">打开搜索面板</div></div>
+        <button class="btn" onclick="togSearch()">打开搜索</button>
+      </div>
+    </section>
+
+    <section class="set-group" id="sg-look">
+      <h3 class="set-group-t"><svg class="gico"><use href="#i-palette"/></svg>外观<span class="cnt" id="cnt-mode">深色</span></h3>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">显示模式</div><div class="set-desc">浅色 / 深色 / 跟随系统</div></div>
+        <div class="seg" id="seg-mode">
+          <button class="seg-i" data-v="light" onclick="setColorMode('light')">浅色</button>
+          <button class="seg-i active" data-v="dark" onclick="setColorMode('dark')">深色</button>
+          <button class="seg-i" data-v="auto" onclick="setColorMode('auto')">跟随系统</button>
+        </div>
+      </div>
+      <!-- v1.16.0: 内容宽度可调。用户说「主页背景所占比例多大，想多占点」。
+           实测原值 88%，对应背景露出 12%（两侧各 6%）。 -->
+      <div class="set-item block">
+        <div class="set-txt">
+          <div class="set-label">内容宽度<span class="cnt cur" id="gridw-val">88%</span></div>
+          <div class="set-desc">越小，两侧露出的背景越多。现在屏幕上约 <b id="gridw-bg">21%</b> 是背景。</div>
+        </div>
+        <div class="gw-row">
+          <input type="range" id="gridw-slider" min="70" max="96" step="1" value="88"
+                 oninput="setGridW(this.value)" aria-label="内容宽度">
+        </div>
+      </div>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">主题色与背景</div><div class="set-desc">自定义主色调、背景图片</div></div>
+        <button class="btn" onclick="togTheme()">打开</button>
+      </div>
+      <div class="set-item block">
+        <div class="set-txt"><div class="set-label">预览图分辨率</div><div class="set-desc" id="tq-desc">档位越高越清晰，但首次浏览下载越慢。</div></div>
+        <div class="tq-grid" id="tq-grid"></div>
+        <div class="tq-note" id="tq-note"></div>
+        <div class="tq-actions">
+          <button class="tq-btn" id="tq-apply" onclick="tqApply()">应用并清空旧缓存</button>
+          <button class="tq-btn ghost" onclick="tqApply(false)">仅切换（保留缓存）</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="set-group" id="sg-motion">
+      <h3 class="set-group-t"><svg class="gico"><use href="#i-sparkles"/></svg>动效<span class="cnt" id="cnt-motion">标准</span></h3>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">动效强度</div><div class="set-desc">统一控制全站动画幅度与时长</div></div>
+        <div class="seg" id="seg-motion">
+          <button class="seg-i" data-v="off" onclick="setMotionLevel('off')">关闭</button>
+          <button class="seg-i active" data-v="std" onclick="setMotionLevel('std')">标准</button>
+          <button class="seg-i" data-v="rich" onclick="setMotionLevel('rich')">丰富</button>
+        </div>
+      </div>
+      <div class="set-item block">
+        <details class="set-adv">
+          <summary>高级动效<span class="set-adv-tag">5 项 · 默认关闭</span></summary>
+          <div class="set-desc set-adv-note">开启会增加 GPU 占用，显卡吃力时会掉帧。</div>
+          <div class="fx-row"><div class="fx-label"><svg class="ico"><use href="#i-sparkles"/></svg>极光流体</div><div class="fx-tog" data-fx="aurora" onclick="toggleFx(this)"></div></div>
+          <div class="fx-row"><div class="fx-label"><svg class="ico"><use href="#i-zap"/></svg>波浪层</div><div class="fx-tog" data-fx="waves" onclick="toggleFx(this)"></div></div>
+          <div class="fx-row"><div class="fx-label"><svg class="ico"><use href="#i-ghost"/></svg>星云雾</div><div class="fx-tog" data-fx="nebula" onclick="toggleFx(this)"></div></div>
+          <div class="fx-row"><div class="fx-label"><svg class="ico"><use href="#i-chart"/></svg>等高线</div><div class="fx-tog" data-fx="contour" onclick="toggleFx(this)"></div></div>
+          <div class="fx-row"><div class="fx-label"><svg class="ico"><use href="#i-eye"/></svg>呼吸网格</div><div class="fx-tog" data-fx="grid" onclick="toggleFx(this)"></div></div>
+
+          <!-- 动效浓度滑块 (v1.15.0) —— 与上面五个开关独立，影响全部动效 -->
+          <div class="fx-row fx-dens">
+            <div class="fx-label"><svg class="ico"><use href="#i-sparkles"/></svg>
+              <span>浓度</span><span class="fx-dens-val" id="fx-dens-val">100%</span></div>
+            <input type="range" id="fx-dens-slider" min="20" max="200" step="10" value="100"
+                   oninput="setFxDensity(this.value)" aria-label="背景动效浓度">
+          </div>
+          <div class="set-desc set-adv-note" style="margin-top:2px">浅色模式默认已加深；觉得看不清就往右拉。</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="set-group" id="sg-browse">
+      <h3 class="set-group-t"><svg class="gico"><use href="#i-eye"/></svg>浏览<span class="cnt">预载与打开方式</span></h3>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">全量下载缩略图</div><div class="set-desc">后台从最新到最旧批量下载，翻页即秒开</div></div>
+        <button class="btn btn-primary" id="prefetch-btn" onclick="togglePrefetch()">开始预载</button>
+      </div>
+      <div class="set-item block" id="prefetch-progress" style="display:none">
+        <div class="set-desc" style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span id="prefetch-stat">准备中…</span><span id="prefetch-eta"></span>
+        </div>
+        <div class="bar"><div id="prefetch-bar" class="bar-i"></div></div>
+      </div>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">作品链接用系统浏览器打开</div><div class="set-desc">关闭后改用应用内窗口（关窗即回）</div></div>
+        <div class="tog on" id="open-mode-tog" onclick="togOpenMode(this)"></div>
+      </div>
+    </section>
+
+    <section class="set-group" id="sg-src">
+      <h3 class="set-group-t"><svg class="gico"><use href="#i-database"/></svg>数据源<span class="cnt" id="cnt-src">加载中…</span></h3>
+      <div class="set-item block"><div id="plugin-list"><div class="set-desc">加载中…</div></div></div>
+    </section>
+
+    <section class="set-group" id="sg-net">
+      <h3 class="set-group-t"><svg class="gico"><use href="#i-globe"/></svg>网络<span class="cnt">代理与手机访问</span></h3>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">HTTP 代理</div><div class="set-desc">连接 Pixiv API 时使用（只读，改动请设系统环境变量）</div></div>
+        <input class="set-input" id="set-proxy" readonly>
+      </div>
+      <div class="set-item block">
+        <div class="set-txt"><div class="set-label">手机连接</div><div class="set-desc" id="mob-desc">加载中…</div></div>
+        <div class="mob-wrap">
+          <div class="mob-qr" id="mob-qr"><div class="mob-qr-ph">二维码</div></div>
+          <div class="mob-side">
+            <div class="mob-lbl">访问密钥</div>
+            <div class="mob-key" id="mob-key">…</div>
+            <div class="mob-lbl">访问地址</div>
+            <div class="mob-url" id="mob-url">…</div>
+            <div class="mob-acts">
+              <button class="btn" onclick="mobCopy('key')">复制密钥</button>
+              <button class="btn btn-primary" onclick="mobCopy('url')">复制完整链接</button>
+              <button class="btn btn-red" onclick="mobResetKey()">重置密钥</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="set-group" id="sg-hk">
+      <h3 class="set-group-t"><svg class="gico"><use href="#i-keyboard"/></svg>快捷键<span class="cnt" id="cnt-hk">14 项</span></h3>
+      <div class="set-item block">
+        <div class="set-txt">
+          <div class="set-label">按键设定</div>
+          <div class="set-desc">点「改」再按新组合键。查看器那三项是固定的 —— 改成别的会让你在查看器里出不来。</div>
+        </div>
+        <div id="hk-table" class="hk-wrap"></div>
+        <div class="hk-actions">
+          <button class="btn" onclick="hkResetAll()">恢复默认</button>
+          <span class="hk-hint" id="hk-hint">改动只存在这台设备上（浏览器本地），不上传。</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="set-group" id="sg-faq">
+      <h3 class="set-group-t"><svg class="gico"><use href="#i-book"/></svg>帮助与问答<span class="cnt">7 组 / 26 条</span></h3>
+      <div class="set-item block">
+        <div class="set-txt">
+          <div class="set-label">遇到问题先看这里</div>
+          <div class="set-desc">全部是这个项目真踩过的坑，不是通用条例。</div>
+        </div>
+        <div class="faq-wrap">
+
+          <details class="faq-g">
+            <summary><svg class="gico"><use href="#i-search"/></svg>搜不到 / 搜出奇怪结果</summary>
+              <div class="faq-body"><div class="faq-inner">
+            <div class="faq-i"><b>搜「间桐樱」能搜到「間桐桜」？</b>
+              <p>能。每条作品在加载时算好了五套索引：原文、简繁归一、拼音、假名罗马音、分词。所以「东方」能搜到「東方」，<code>sakura</code> 能搜到「サクラ」，<code>jian tong ying</code> 也能命中。</p></div>
+            <div class="faq-i"><b>为什么搜作者名会冒出一堆不相关的作品？</b>
+              <p>作者名单独一个域，且是最低分档（45）。只有标题/标签/简介全都匹配不上时才靠作者兜底 —— 这样「标题命中」永远排在「作者命中」前面。如果你看到一堆不相关的，说明搜的词本身太泛（比如搜 <code>01</code> 会命中作者名里带编号的）。</p></div>
+            <div class="faq-i"><b>搜 <code>01</code> 为什么多出十几条？</b>
+              <p>这是老问题，已经修过：作者名的 ASCII 部分改成「词首匹配」而不是任意子串。以前 <code>ajib4401</code> / <code>numeron01</code> 这种都会被命中，实测把结果从 45 条撑到 61 条。中文名不受这个限制（作者叫「魔法少女azusa」，搜 azusa 照样中）。</p></div>
+            <div class="faq-i"><b>空格 / | / - 有特殊含义吗？</b>
+              <p>有。<code>和服 浴衣</code> = 两个都要有；<code>(和服|浴衣) 蓝色</code> = 和服或浴衣、且要有蓝色；<code>-触手</code> = 排除含触手的。</p></div></div></div>
+          </details>
+
+          <details class="faq-g">
+            <summary><svg class="gico"><use href="#i-image"/></svg>缩略图一片灰 / 加载不出来</summary>
+              <div class="faq-body"><div class="faq-inner">
+            <div class="faq-i"><b>为什么整面墙都是灰块？</b>
+              <p>缩略图要从 pixiv 服务器下载，国内直连不通。程序有两道保险：熔断器（连续失败就停手）+ 2 秒快速探测（先探一下通不通）。不通时直接显示占位图，不会让你一张张等。开启代理后刷新页面即可。</p></div>
+            <div class="faq-i"><b>为什么有的图是灰底占位？</b>
+              <p>那是作品已下架：pixiv 会返回一个灰色占位图 URL（含 <code>limit_</code>），程序据此判定「作品失效」并始终过滤掉。这类点进去是死链，所以干脆不显示。</p></div>
+            <div class="faq-i"><b>缓存占多少空间？能清吗？</b>
+              <p>现在约 <b>700 MB</b>（9000+ 张）。设置 →「预览图分辨率」里点「应用并清空旧缓存」就会重下；平时不用管，它只会增加不会自己乱长。</p></div></div></div>
+          </details>
+
+          <details class="faq-g">
+            <summary><svg class="gico"><use href="#i-folder"/></svg>本地媒体库：0 字节 / 打不开</summary>
+              <div class="faq-body"><div class="faq-inner">
+            <div class="faq-i"><b>那些 0 字节文件是什么？</b>
+              <p>磁盘上真的是空的，不是软件读不出来。文件名形如 <code>video_2026-10-31_00-21-00 (3).mp4</code> 是 Telegram 的保存命名；同一分钟里几十个文件全是 0 字节，说明那次批量下载中断了（文件创建了但内容没写入）。<b>删掉不会损失任何内容。</b>本地媒体库页顶部会出现提示条，能直接筛选并清理（进回收站，可恢复）。</p></div>
+            <div class="faq-i"><b>压缩包 / PDF / exe 为什么打不开？</b>
+              <p>浏览器天生没有这些格式的内置查看器。文件本身是好的，只是不能在这里预览。电脑上点卡片上的「打开」用系统程序打开，或「复制文件名」去找。</p></div>
+            <div class="faq-i"><b>.txt 现在能看了？</b>
+              <p>能，v1.10.0 起纯文本内嵌显示（≤512KB）。中文 txt 常是 GBK 编码，程序会自动回退解码，不会一团乱码。</p></div>
+            <div class="faq-i"><b>4K 视频在手机上卡？</b>
+              <p>4K 60fps 的码率约 45 Mbps，2.4GHz WiFi 撑不住。换 5GHz 或靠近路由器。同时播放超过 6 路会被拒绝（防止把应用拖死），关掉不看的标签页即可。</p></div></div></div>
+          </details>
+
+          <details class="faq-g">
+            <summary><svg class="gico"><use href="#i-phone"/></svg>手机上打不开 / 连不上</summary>
+              <div class="faq-body"><div class="faq-inner">
+            <div class="faq-i"><b>怎么在手机上用？</b>
+              <p>电脑手机连同一 WiFi，手机上打开 设置 → 手机访问 里显示的地址（带 <code>?key=</code> 的那条）。第一次带 key 打开会记住，以后直接输纯地址也行。</p></div>
+            <div class="faq-i"><b>昨天还能用，今天打不开了？</b>
+              <p>三个最常见原因：① 电脑关机/睡眠/退出了应用（手机连的是你电脑上的服务）；② 电脑 IP 变了（换网络或路由重启），到设置里看新地址；③ 你在别的设备上重置过密钥。</p></div>
+            <div class="faq-i"><b>这个 key 是什么？安全吗？</b>
+              <p>相当于一把钥匙。同一 WiFi 下知道 key 的人能看到你全部收藏（包括 R18）。<b>公共 WiFi 慎用。</b>它绑定来源 IP，别人嗅探到也用不了；面板里的密钥只对本机请求下发，手机端看不到。</p></div>
+            <div class="faq-i"><b>手机上为什么没有「打开」和「定位」？</b>
+              <p>这两个的意思是「在你电脑上打开」，手机按了只会失败。所以手机上直接不显示，只留「复制文件名」。</p></div></div></div>
+          </details>
+
+          <details class="faq-g">
+            <summary><svg class="gico"><use href="#i-inbox"/></svg>导入收藏 / 18comic</summary>
+              <div class="faq-body"><div class="faq-inner">
+            <div class="faq-i"><b>导入为什么要 10~20 秒？</b>
+              <p>启动时要建 jieba 中文分词词典 + 给几千条作品算五套索引。这 10 秒花在启动，之后每次搜索都是毫秒级。</p></div>
+            <div class="faq-i"><b>我的 Cookie 会被保存吗？</b>
+              <p>会。登录后 Cookie 保存在本机 <code>%LOCALAPPDATA%\PixivFavSearch\data\cookies.json</code>，只用于导入收藏和下载缩略图；不会上传到任何服务器。可在「设置 → 高级 → Pixiv 登录 → 清除并重新登录」一键删除。</p></div>
+            <div class="faq-i"><b>18comic 为什么不能自动抓？</b>
+              <p>那站挂了 Cloudflare，服务器直连一律 403。所以改成「浏览器里跑一段脚本导出 JSON 再导入」—— 浏览器带着你自己的 cf_clearance 才对得过去。设置 → 数据源 里有复制脚本的入口。</p></div>
+            <div class="faq-i"><b>插件自己变没了 / 被关掉了？</b>
+              <p>不该再发生了。以前配置文件解析失败会拿默认值覆盖写盘，等于静默关掉你的插件。现在读失败只备份成 <code>.bad</code> 并报警，<b>原文件一个字都不动</b>；版本升级补新插件时也只加不删。</p></div></div></div>
+          </details>
+
+          <details class="faq-g">
+            <summary><svg class="gico"><use href="#i-lock"/></svg>安全 / 隐私</summary>
+              <div class="faq-body"><div class="faq-inner">
+            <div class="faq-i"><b>会不会把我收藏传到网上？</b>
+              <p>不会。所有功能都在本机跑。对外请求只有：检查更新（GitHub）、导入收藏（pixiv.net API）、下载缩略图（pixiv/各图站）。</p></div>
+            <div class="faq-i"><b>局域网里别人能访问吗？</b>
+              <p>能，但必须带 key。另外服务端有六道闸门：IP 白名单、Host 校验（挡 DNS rebinding）、Origin 校验、密钥、体积上限、限流。<b>不要把 8897 端口映射到公网。</b></p></div>
+            <div class="faq-i"><b>密钥泄露了怎么办？</b>
+              <p>设置 → 手机访问 → 重置密钥，旧 key 立刻失效。</p></div></div></div>
+          </details>
+
+          <details class="faq-g">
+            <summary><svg class="gico"><use href="#i-monitor"/></svg>应用本身</summary>
+              <div class="faq-body"><div class="faq-inner">
+            <div class="faq-i"><b>点窗口的关闭按钮为什么没退出？</b>
+              <p>那是收进系统托盘（右下角图标区）。要真退出：右键托盘图标 → 退出。</p></div>
+            <div class="faq-i"><b>双击图标没反应？</b>
+              <p>程序已经在跑了，第二次双击会把已有窗口叫回来 —— 不会再像老版本那样毫无反应。</p></div>
+            <div class="faq-i"><b>数据存在哪？换电脑怎么搬？</b>
+              <p><code>%LOCALAPPDATA%\PixivFavSearch\</code>。便携版（Portable）会带一个 <code>portable.flag</code>，数据跟着文件夹走，放 U 盘就能带走。</p></div>
+            <div class="faq-i"><b>撤销能撤多少步？重做呢？</b>
+              <p>各 60 步。撤销后再做任何新操作，重做栈会清空（标准语义）。</p></div></div></div>
+          </details>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="set-group" id="sg-adv">
+      <h3 class="set-group-t"><svg class="gico"><use href="#i-cpu"/></svg>高级<span class="cnt">排障与数据</span></h3>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">详细日志</div><div class="set-desc" id="debug-desc">排障用：记录每个请求/下载/异常到 debug.log</div></div>
+        <div class="tog" id="debug-tog" onclick="togDebug(this)"></div>
+      </div>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">Pixiv 登录</div><div class="set-desc" id="cookie-desc">读取中…</div></div>
+        <button class="btn btn-red" onclick="clearCookie()">清除并重新登录</button>
+      </div>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">重新运行首次引导</div><div class="set-desc">登录 Pixiv / 导入收藏的向导</div></div>
+        <button class="btn" onclick="rerunFirstRun()">重新运行</button>
+      </div>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">新手教程</div><div class="set-desc">基础功能用法速览（搜索语法 / 数据源 / 多选 / 标签 / 快捷键），随时可重看</div></div>
+        <button class="btn" onclick="location.href='/tutorial'">打开教程</button>
+      </div>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">清空所有收藏</div><div class="set-desc">删除收藏列表与收藏夹分组（删前自动备份到 backup/；手工标签、插件数据、缩略图、Cookie 会保留）</div></div>
+        <button class="btn btn-red" onclick="clearAllData()">清空</button>
+      </div>
+    </section>
+    <section class="set-group" id="sg-update">
+      <h3 class="set-group-t"><svg class="gico"><use href="#i-download"/></svg>关于与更新<span class="cnt" id="cnt-ver">v—</span></h3>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">开机自动启动</div><div class="set-desc" id="as-desc">登录 Windows 后自动在托盘待命，不弹窗口</div></div>
+        <div class="tog" id="as-tog" onclick="togAutoStart(this)"></div>
+      </div>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">软件更新</div><div class="set-desc" id="up-desc">当前版本 v—</div></div>
+        <button class="btn" id="up-check" onclick="upCheck()">检查更新</button>
+      </div>
+      <div class="set-item" id="up-new" style="display:none">
+        <div class="set-txt"><div class="set-label" id="up-title">发现新版本</div><div class="set-desc" id="up-log"></div></div>
+        <button class="btn btn-primary" id="up-install" onclick="upInstall()">下载并安装</button>
+      </div>
+      <div class="set-item">
+        <div class="set-txt"><div class="set-label">项目主页</div><div class="set-desc">更新从这里取（GitHub Releases）</div></div>
+        <button class="btn" onclick="openExtUrl('https://github.com/Hzm66647/PixivFavSearch')">打开</button>
+      </div>
+    </section>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- 搜索面板 -->
+<div class="search-float" id="search-p"><svg class="ico ico-lg"><use href="#i-search"/></svg><input placeholder="搜索标题、作者、标签..."><button class="sf-filt" id="lm-fbtn" onclick="lmPopToggle(event)" title="本地媒体库筛选" style="display:none"><svg class="ico ico-xs"><use href="#i-film"/></svg><span>筛选</span><i class="sf-filt-n" id="lm-fcnt"></i></button></div>
+<!-- 标签过滤栏 -->
+<div class="tag-bar" id="tag-bar">
+  <div class="tag-bar-scroll">
+    <span class="tag-pill active" onclick="setTagFilter('',this)">全部</span>
+  </div>
+  <div class="dd" id="dd-sort">
+    <button class="dd-btn" onclick="ddToggle('sort')" title="排序方式"><span class="dd-btn-ico"></span><span class="dd-btn-txt" id="dd-sort-cur">最新收藏</span><span class="dd-caret">▾</span></button>
+    <div class="dd-menu" id="dd-sort-menu">
+      <div class="dd-item sel" data-val="new" onclick="ddPick('sort','new',this)">最新收藏</div>
+      <div class="dd-item" data-val="relevance" onclick="ddPick('sort','relevance',this)">相关度</div>
+      <div class="dd-item" data-val="old" onclick="ddPick('sort','old',this)">最早收藏</div>
+      <div class="dd-item" data-val="author" onclick="ddPick('sort','author',this)">按作者</div>
+      <div class="dd-item" data-val="random" onclick="ddPick('sort','random',this)">随机</div>
+    </div>
+  </div>
+  <div class="dd" id="dd-coltag">
+    <button class="dd-btn" onclick="ddToggle('coltag')" title="收藏夹"><span class="dd-btn-ico"></span><span class="dd-btn-txt" id="dd-coltag-cur">全部收藏夹</span><span class="dd-caret">▾</span></button>
+    <div class="dd-menu" id="dd-coltag-menu">
+      <div class="dd-item sel" data-val="" onclick="ddPick('coltag','',this)">全部收藏夹</div>
+    </div>
+  </div>
+</div>
+<!-- 亮度遮罩 -->
+<div class="brightness-overlay" id="brightness-overlay"></div>
+
+<!-- 分页条(独立于页面容器, 真正固定视口底部; .page 有 transform 会让内部 fixed 失效) -->
+<!-- 翻页条。原先是 ⏮ ◀ ▶ ⏭ 四个播放器符号 —— 在手机上被认成音乐播放器控件。
+     换成 SVG 箭头（线性、无填充），语义明确。 -->
+<div class="pagination show" id="pagination">
+  <button class="page-btn pg-edge" id="page-first" onclick="goPage(0)" title="第一页"><svg class="ico pg-ico"><use href="#i-pg-first"/></svg></button>
+  <button class="page-btn" id="page-prev" onclick="goPage(currentPage-1)" title="上一页"><svg class="ico pg-ico"><use href="#i-pg-prev"/></svg></button>
+  <input type="number" class="page-input" id="page-input" value="1" min="1" onchange="goPage(parseInt(this.value)-1)">
+  <span class="page-info">/ <b id="page-total">1</b> 页</span>
+  <button class="page-btn" id="page-next" onclick="goPage(currentPage+1)" title="下一页"><svg class="ico pg-ico"><use href="#i-pg-next"/></svg></button>
+  <button class="page-btn pg-edge" id="page-last" onclick="goPage(totalPages-1)" title="最后一页"><svg class="ico pg-ico"><use href="#i-pg-last"/></svg></button>
+</div>
+
+<!-- 图片/视频查看器 -->
+<div class="viewer" id="viewer">
+  <div class="viewer-bg" onclick="closeViewer()"></div>
+  <img class="viewer-img" id="viewer-img" onclick="closeViewer()">
+  <!-- 本地媒体库的视频走这里。注意: 不在 HTML 里写 src, 由 JS 按需赋值,
+       关闭时清空 —— 否则连接会在查看器关掉后继续挂着, 白占服务端流名额。 -->
+  <video class="viewer-video" id="viewer-video" controls playsinline preload="metadata"
+         webkit-playsinline x5-playsinline></video>
+  <!-- 压缩包/PDF/exe 这类浏览器打不开的文件: 显示说明而不是碎图 -->
+  <div class="viewer-fallback" id="viewer-fallback"></div>
+  <div class="viewer-info" id="viewer-info"></div>
+  <button class="viewer-nav viewer-prev" id="viewer-prev" onclick="event.stopPropagation();viewerNav(-1)">‹</button>
+  <button class="viewer-nav viewer-next" id="viewer-next" onclick="event.stopPropagation();viewerNav(1)">›</button>
+  <button class="viewer-close" onclick="closeViewer()" aria-label="关闭"><svg class="ico"><use href="#i-x"/></svg></button>
+  <div class="viewer-count" id="viewer-count"></div>
+</div>
+
+
+<!-- 标签弹窗 -->
+<div class="modal-bg" id="tag-modal">
+  <div class="modal-box">
+    <h3 id="tag-title">加入收藏</h3>
+    <div class="tag-row" id="tag-list"></div>
+    <div class="tag-new-row">
+      <input class="tag-input" id="tag-new" placeholder="新建收藏夹…（回车即可）" onkeydown="if(event.key==='Enter')tagCreateNew()">
+    </div>
+    <div class="tag-actions">
+      <button class="sel-btn ghost" onclick="closeTagPicker()">取消</button>
+      <button class="sel-btn" onclick="tagApply()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 主题面板 -->
+<!-- 主题面板 -->
+<div class="theme-panel" id="theme-panel">
+  <div class="theme-hdr"><h2>主题色与背景</h2><button class="theme-close" onclick="togTheme()" aria-label="关闭"><svg class="ico"><use href="#i-x"/></svg></button></div>
+
+  <div class="theme-sec">
+    <h4>预设主题</h4>
+    <div class="color-grid" id="preset-themes"></div>
+  </div>
+
+  <div class="theme-sec">
+    <h4>主色调</h4>
+    <div class="custom-row">
+      <div class="color-picker"><input type="color" id="pick-accent" value="#c77dff" onchange="applyAccent(this.value)"></div>
+      <input class="set-input" id="txt-accent" value="#c77dff" onchange="applyAccent(this.value)" style="flex:1">
+    </div>
+  </div>
+
+  <div class="theme-sec">
+    <h4>背景色</h4>
+    <div class="custom-row">
+      <div class="color-picker"><input type="color" id="pick-bg" value="#000000" onchange="applyBg(this.value)"></div>
+      <input class="set-input" id="txt-bg" value="#000000" onchange="applyBg(this.value)" style="flex:1">
+    </div>
+  </div>
+
+  <div class="theme-sec">
+    <h4>背景图片</h4>
+    <div class="bg-preview" id="bg-preview" onclick="document.getElementById('bg-file').click()"><span class="bg-txt"><svg class="ico ico-sm"><use href="#i-camera"/></svg>点击导入图片</span><button class="bg-rm" onclick="event.stopPropagation();rmBg()" aria-label="移除背景"><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <input type="file" id="bg-file" accept="image/*" style="display:none" onchange="handleBg(this)">
+  </div>
+</div>
+<script src="/env.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# PixivFavSearch 运行/打包依赖 —— 精确锁定版本, 保证换台机器能复现同样的构建。
+#
+# 安装:
+#   "C:/Program Files/Python312/python.exe" -m pip install -r requirements.txt
+#
+# 说明: 项目只用 Python 标准库做 HTTP 服务(零 Web 框架), 依赖都是"必须有"的:
+#   pywebview         桌面窗口(WebView2 后端) + 调试端口
+#   pystray           系统托盘图标/菜单
+#   Pillow            图片缩放/缩略图重采样/视频抽帧后处理
+#   pykakasi          日文假名 → 罗马音(検索用)
+#   jieba             中文分词(无空格组合词的 AND 匹配)
+#   opencc            (opencc-python-reimplemented) 简繁/异体字归一
+#   pypinyin          拼音索引(搜"yihuan"能命中"异环")
+#   PySocks           SOCKS5 代理(缩略图/抓取走代理)
+#   websocket-client  CDP 调试协议(读 cookie / 驱动浏览器抓图)
+#   pythonnet         pywebview 的 WinForms 后端需要
+#   segno             手机连接二维码(纯 Python, 约 76 KB, 无编译依赖)
+#   pyinstaller       打包(仅构建期需要)
+#
+# ffmpeg 不是 pip 包: 本地媒体库的视频缩略图靠 PATH 上的 ffmpeg。
+#   * 现状: 从 shutil.which("ffmpeg") 找, 没装就静默降级为占位图
+#   * B3 计划: 把它打进安装包 _internal/ 并附 LGPL 许可文本,
+#     解决"换台新机器视频缩略图全变占位图"的问题
+pywebview==6.2.1
+pystray==0.19.5
+Pillow==12.3.0
+pykakasi==2.3.0
+jieba==0.42.1
+opencc-python-reimplemented==0.1.7
+pypinyin==0.55.0
+PySocks==1.7.1
+websocket-client==1.9.0
+pythonnet==3.1.0
+segno==1.6.6
+pyinstaller==6.22.2

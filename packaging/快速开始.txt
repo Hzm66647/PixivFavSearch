@@ -1,0 +1,38 @@
+﻿PixivFavSearch 1.0.0 首个公开稳定版（仅 Pixiv 数据源）— 快速开始
+========================================
+
+【怎么用】
+  双击 PixivFavSearch-Setup-1.0.0.exe 安装版，或直接双击单文件 PixivFavSearch.exe。
+  不用装 Python。需要 Microsoft Edge WebView2 运行时（Windows 11 自带；
+  缺了会弹提示，按提示装一次，微软官网免费下载）。
+
+【这一版有什么】
+  · 只开放 Pixiv 数据源（内测版）。nhentai / iwara / 18comic / 本地媒体库
+    还藏在程序里，但界面不显示、接口一律拒绝，等后续版本开放。
+  · 不随发便携 zip（本版只发安装版 + 单文件 exe）。
+  · 设置 → 高级 → 清空所有收藏：会先把 bookmarks.json / coltags.json 备份到
+    数据目录下的 backup\ 再删；手工标签、插件数据、缩略图、登录 Cookie 保留。
+  · 设置 → 高级 → Pixiv 登录 → 「清除并重新登录」可一键删掉 cookies.json。
+  · 默认不走代理（config.json 里 proxy 为空 = 跟随系统代理 / 直连）；
+    在设置 → 网络里填了代理但连不上时，导入会再试一次直连。
+  · 引导页导入失败现在会给「重试导入 / 返回上一步 / 跳过先看看界面」三个出口，不会卡住。
+
+【数据存在哪】
+  %LOCALAPPDATA%\PixivFavSearch    config.json            设置（proxy 默认空）
+    manual_tags.json       手工标签（重新导入不会丢）
+    backup\                清空收藏前自动留的备份
+    dataookmarks.json    收藏
+    data\coltags.json      收藏夹分组
+    data\cookies.json      Pixiv 登录态（只存在本地，不上传任何服务器）
+    data\thumbs\          缩略图缓存
+
+【怎么更新】
+  装新版安装包即可，数据不动。卸载时默认保留数据，会问你一次要不要删。
+
+【许可证】
+  本项目 MIT（LICENSE）。第三方组件与 GPL 说明见同目录 THIRD_PARTY_LICENSES.md。
+  安装包 / exe 没有代码签名，SmartScreen 提示「已保护你的电脑」时点
+  「更多信息」→「仍要运行」。
+
+【免责声明】
+  本工具仅用于个人收藏管理，请遵守 Pixiv 服务条款；使用产生的任何问题由使用者自行承担。

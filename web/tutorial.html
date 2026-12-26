@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixivFavSearch — 新手教程</title>
+<style>
+:root{
+  --bg:#08080a;--glass:rgba(255,255,255,.06);--glass-bd:rgba(255,255,255,.12);
+  --txt:#fff;--sub:rgba(255,255,255,.6);--txt-3:rgba(255,255,255,.4);
+  --accent:#c77dff;--accent-soft:#e0aaff;--accent-g:rgba(199,125,255,.45);--accent-deep:#7c5cff;
+  --green:#34c759;
+  --r-md:14px;--r-lg:20px;--r-pill:999px;
+  --ease-power:cubic-bezier(.16,1,.3,1);--ease-punch:cubic-bezier(.22,1.4,.36,1);--ease-snap:cubic-bezier(.34,1.56,.64,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei UI','Microsoft YaHei','Noto Sans SC',sans-serif;background:var(--bg);color:var(--txt);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(80% 60% at 12% 20%,rgba(100,50,200,.28) 0%,transparent 55%),radial-gradient(70% 90% at 88% 80%,rgba(180,80,220,.18) 0%,transparent 50%)}
+.wrap{position:relative;width:min(640px,94vw)}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.head .tag{font-size:11.5px;padding:3px 10px;border-radius:var(--r-pill);background:rgba(199,125,255,.16);
+  border:1px solid rgba(199,125,255,.3);color:var(--accent-soft)}
+.head .skip{margin-left:auto;font-size:12.5px;color:var(--txt-3);cursor:pointer;background:none;border:none;font-family:inherit}
+.head .skip:hover{color:var(--txt)}
+.dots{display:flex;gap:6px;margin-bottom:14px}
+.dots i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;position:relative;cursor:pointer}
+.dots i::after{content:'';position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease-power)}
+.dots i.on::after,.dots i.done::after{transform:scaleX(1)}
+
+.card{background:var(--glass);border:1px solid var(--glass-bd);border-radius:24px;padding:28px;
+  box-shadow:0 24px 64px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)}
+.slide{display:none;animation:slideIn .42s var(--ease-punch) both}
+.slide.on{display:block}
+@keyframes slideIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.ico{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:25px;
+  background:linear-gradient(135deg,rgba(199,125,255,.3),rgba(124,92,255,.18));border:1px solid rgba(199,125,255,.35);margin-bottom:16px}
+h2{font-size:19px;font-weight:700;margin-bottom:8px}
+.lead{color:var(--sub);font-size:13.5px;line-height:1.7;margin-bottom:18px}
+ul.pts{list-style:none;display:flex;flex-direction:column;gap:10px}
+ul.pts li{display:flex;gap:10px;font-size:13.5px;line-height:1.6;color:rgba(255,255,255,.86)}
+ul.pts li b{color:var(--txt)}
+ul.pts li .k{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:rgba(199,125,255,.18);color:var(--accent-soft);
+  font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+kbd{display:inline-block;padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  font-family:inherit;font-size:12px;color:var(--txt)}
+code{background:rgba(255,255,255,.08);border-radius:5px;padding:1px 6px;font-size:12.5px;color:var(--accent-soft)}
+.demo{margin-top:16px;padding:14px 16px;border-radius:var(--r-md);background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);
+  font-size:12.5px;color:var(--sub);line-height:1.7}
+.demo .q{color:var(--txt);font-weight:600}
+.foot{display:flex;align-items:center;margin-top:22px;gap:10px}
+.foot .idx{font-size:12.5px;color:var(--txt-3);margin-right:auto}
+.btn{border:1px solid var(--glass-bd);background:rgba(255,255,255,.07);color:var(--txt);font:inherit;font-size:13px;
+  padding:11px 18px;border-radius:12px;cursor:pointer;transition:all .25s var(--ease-snap)}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent-deep));border-color:transparent;font-weight:700;padding:11px 22px;
+  box-shadow:0 8px 24px var(--accent-g)}
+.btn.pri:hover{transform:translateY(-1px)}
+.wfoot{text-align:center;margin-top:14px;font-size:11.5px;color:rgba(255,255,255,.28)}
+@media (max-width:480px){ .card{padding:20px 18px} h2{font-size:17px} .lead{font-size:13px} ul.pts li{font-size:13px} }
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s !important;transition-duration:.001s !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <span class="tag">新手教程 · 7 步</span>
+    <button class="skip" onclick="finish()">跳过，直接开始使用 →</button>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="card" id="card"></div>
+  <div class="wfoot">PixivFavSearch · 数据只存在这台电脑</div>
+</div>
+
+<script>
+const SLIDES = [
+  {
+    ico:'🔍', title:'搜索框：会按就能搜得准',
+    lead:'顶部点击搜索图标（或按 <kbd>Ctrl</kbd>+<kbd>F</kbd>）即可聚焦搜索框。搜标题、标签、简介全字段，中文 / 日文 / 罗马音 / 拼音一起认。',
+    pts:[
+      ['<b>空格</b> = 必须同时有：<code>和服 浴衣</code>'],
+      ['<b>(A|B)</b> = 任一个：<code>(和服|浴衣) 蓝色</code>'],
+      ['<b>-词</b> 排除：<code>东方 -触手</code>'],
+      ['<b>#标签</b> / <code>tag:词</code> = 只按你手动打过标签的作品筛（没登记过的 #词 仍当普通词）']
+    ]
+  },
+  {
+    ico:'🗂', title:'数据源标签页：内测版只开放 Pixiv',
+    lead:'顶栏第二行是数据源标签。内测版只开放 <b>Pixiv</b>（内置不可移除）；其它数据源（nhentai / iwara / 18comic / 本地媒体库）暂未开放。',
+    pts:[
+      ['只有一个数据源时，顶栏只有 <b>Pixiv</b> 一个标签，没有「全局」'],
+      ['后续版本会开放更多数据源，届时在「设置 → 数据源」里添加']
+    ]
+  },
+  {
+    ico:'🖼', title:'卡片：点开看图，悬停出按钮',
+    lead:'鼠标移到卡片上会出现操作按钮；点卡片本身打开全屏查看器（支持 ← → 翻页、Esc 关闭）。手机上按钮会一直显示。',
+    pts:[
+      ['卡片上 <b>书签</b> 按钮 = 加入收藏夹分组；<b>外链</b> 按钮 = 在浏览器打开原作品'],
+      ['<b>安全模式</b>（盾牌图标）：一键隐藏 R18 / 整源屏蔽，适合别人路过时 F1'],
+      ['左上角 <b>#标签</b>：点一下就直接按这个标签搜']
+    ]
+  },
+  {
+    ico:'☑', title:'多选管理：一次操作一整批',
+    lead:'顶栏的勾选图标进入多选模式（或按 <kbd>Ctrl</kbd>+<kbd>A</kbd> 全选本页）。底部出现操作条。',
+    pts:[
+      ['<b>加入收藏夹</b> = 批量设置作品所属的收藏夹'],
+      ['<b>加标签</b> = 打手工标签（见下一步）'],
+      ['<b>复制链接 / 导出清单</b> = 把选中条目的链接一次性拿走'],
+      ['所有批量操作都能 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销']
+    ]
+  },
+  {
+    ico:'🏷', title:'手工标签：自己建的分类，搜得更快',
+    lead:'多选若干作品 → 点底部「加标签」→ 弹层里输入新标签回车即可创建；已存在的标签点一下在 <b>加上·摘掉·改只剩这些</b> 三态间切换。',
+    pts:[
+      ['卡片左下角显示最多 3 个标签，多的显示 <code>+N</code>'],
+      ['点卡片上的 <code>#标签</code> = 搜索框自动填入并筛选'],
+      ['标签写在本地 <code>manual_tags.json</code>，平台的 tags 不会被动到']
+    ]
+  },
+  {
+    ico:'⌨', title:'快捷键 & 界面缩放',
+    lead:'按 <kbd>?</kbd> 随时打开快捷键总表（可在「设置 → 快捷键」里改键）。',
+    pts:[
+      ['<kbd>Ctrl</kbd>+<kbd>滚轮</kbd> 缩放界面 0.8×~1.4×，<kbd>Ctrl</kbd>+<kbd>0</kbd> 复位'],
+      ['<kbd>F5</kbd> 刷新数据；<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> 撤销 / 重做'],
+      ['左下角 / 左侧导航（手机在底部）切换 搜索 / 收藏夹 / 统计 / 设置']
+    ]
+  },
+  {
+    ico:'🎉', title:'到这里就够用了',
+    lead:'忘了某步也没关系：<b>设置 → 高级排障与数据 → 新手教程</b> 随时能重新打开；「帮助与问答」里有 26 条这个项目真踩过的坑。',
+    pts:[
+      ['有问题先看「设置 → 帮助与问答」，都是实测出来的原因'],
+      ['内测版只开放 Pixiv 数据源'],
+      ['项目主页：GitHub 上搜 PixivFavSearch']
+    ]
+  }
+];
+let cur = 0;
+function render(){
+  const dots = document.getElementById('dots');
+  dots.innerHTML = SLIDES.map((_,i)=>'<i class="'+(i<cur?'done':i===cur?'on':'')+'" data-i="'+i+'"></i>').join('');
+  const s = SLIDES[cur];
+  const isLast = cur === SLIDES.length-1;
+  document.getElementById('card').innerHTML =
+    '<div class="slide on"><div class="ico">'+s.ico+'</div><h2>'+s.title+'</h2>'
+    +'<div class="lead">'+s.lead+'</div>'
+    +'<ul class="pts">'+s.pts.filter(Boolean).map(p=>'<li><span class="k">•</span><span>'+p+'</span></li>').join('')+'</ul>'
+    +'<div class="foot">'
+    +'<span class="idx">'+(cur+1)+' / '+SLIDES.length+'</span>'
+    +'<button class="btn" onclick="prev()" '+(cur===0?'disabled':'')+'>← 上一步</button>'
+    +(isLast ? '<button class="btn pri" onclick="finish()">开始使用 →</button>'
+             : '<button class="btn pri" onclick="next()">下一步 →</button>')
+    +'</div></div>';
+}
+function next(){ if(cur<SLIDES.length-1){cur++;render();} }
+function prev(){ if(cur>0){cur--;render();} }
+function finish(){ location.href='/'; }
+document.getElementById('dots').addEventListener('click', e=>{
+  const i = e.target.dataset && e.target.dataset.i;
+  if(i!==undefined){ cur=+i; render(); }
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight') next();
+  if(e.key==='ArrowLeft') prev();
+  if(e.key==='Escape') finish();
+});
+render();
+</script>
+</body>
+</html>

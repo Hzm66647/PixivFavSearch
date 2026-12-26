@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixivFavSearch — 欢迎</title>
+<style>
+/* ===== 与主界面完全相同的设计 token(Raycast 模式: 引导页复用同一 CSS 变量) ===== */
+:root{
+  --bg:#000;--glass:rgba(255,255,255,.07);--glass-bd:rgba(255,255,255,.12);
+  --accent:#c77dff;--accent-g:rgba(199,125,255,.5);
+  --txt:#fff;--sub:rgba(255,255,255,.55);--green:#34c759;--red:#ff6b6b;
+  --ease-power:cubic-bezier(.16,1,.3,1);
+  --ease-punch:cubic-bezier(.22,1.4,.36,1);
+  --ease-snap:cubic-bezier(.34,1.56,.64,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei UI','Microsoft YaHei','Noto Sans SC',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* 与主界面相同的径向渐变背景 */
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(80% 60% at 15% 25%,rgba(100,50,200,.3) 0%,transparent 55%),radial-gradient(70% 90% at 85% 75%,rgba(180,80,220,.2) 0%,transparent 50%);pointer-events:none;z-index:0}
+
+/* ===== 引导卡片(玻璃拟态, 与主界面卡片同材质) ===== */
+.wizard{position:relative;z-index:1;width:min(560px,92vw);animation:wizIn .7s var(--ease-punch) both}
+@keyframes wizIn{from{opacity:0;transform:translateY(40px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* 品牌头 */
+.brand{display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:32px}
+.brand-logo{width:76px;height:76px;border-radius:24px;background:linear-gradient(135deg,var(--accent),#7c5cff);display:flex;align-items:center;justify-content:center;font-size:var(--fs-xl);font-weight:800;color:#fff;box-shadow:0 16px 48px var(--accent-g);animation:logoFloat 3.2s ease-in-out infinite}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.brand h1{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.3px}
+.brand p{color:var(--sub);font-size:var(--fs-base)}
+
+/* 步骤指示器 */
+.steps{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:28px}
+.step-dot{display:flex;align-items:center;gap:8px}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--glass);border:1px solid var(--glass-bd);display:flex;align-items:center;justify-content:center;font-size:var(--fs-sm);font-weight:700;color:var(--sub);transition:all .4s var(--ease-punch)}
+.step-dot.act .step-num{background:linear-gradient(135deg,var(--accent),#7c5cff);border-color:transparent;color:#fff;box-shadow:0 4px 16px var(--accent-g);transform:scale(1.15)}
+.step-dot.done .step-num{background:var(--green);border-color:transparent;color:#fff}
+.step-lbl{font-size:var(--fs-sm);color:var(--sub);transition:color .3s}
+.step-dot.act .step-lbl{color:var(--txt);font-weight:600}
+.step-bar{width:46px;height:2px;background:var(--glass-bd);margin:0 10px;border-radius:1px;position:relative;overflow:hidden}
+.step-bar::after{content:'';position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease-power)}
+.step-bar.done::after{transform:scaleX(1)}
+
+/* 主体卡片 */
+.card{background:var(--glass);backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--glass-bd);border-radius:24px;padding:28px;box-shadow:0 24px 64px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.step-pane{display:none;animation:paneIn .45s var(--ease-punch) both}
+.step-pane.on{display:block}
+@keyframes paneIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+.step-pane h2{font-size:var(--fs-md);font-weight:700;margin-bottom:6px}
+.step-pane .desc{color:var(--sub);font-size:var(--fs-base);line-height:1.6;margin-bottom:20px}
+/* 完成页的「上手速览」: 不打断流程, 但用户第一眼能看到三个最常用的键。
+   刻意只放三条 —— 一次记不住十条, 那就变成噪音了。剩下的给两个出口。 */
+.quick-ref{margin:20px 0 22px;padding:16px 18px;border-radius:14px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);text-align:left}
+.qr-t{font-size:var(--fs-sm);font-weight:700;color:var(--accent);letter-spacing:.4px;margin-bottom:12px}
+.qr-row{display:flex;align-items:baseline;gap:10px;padding:6px 0;font-size:var(--fs-sm);color:var(--txt);line-height:1.6}
+.qr-row span{color:rgba(255,255,255,.62);flex:1 1 auto}
+.qr-row kbd{display:inline-block;padding:2px 7px;border-radius:5px;font-family:ui-monospace,'Consolas',monospace;
+  font-size:var(--fs-sm);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap;flex:0 0 auto}
+.qr-row code{padding:1px 4px;border-radius:3px;background:rgba(255,255,255,.1);
+  font-family:ui-monospace,'Consolas',monospace;font-size:var(--fs-sm)}
+.qr-foot{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);
+  color:rgba(255,255,255,.45);font-size:var(--fs-sm);line-height:1.7}
+
+/* 选项按钮(与主界面 .btn 同材质但更大) */
+.opt{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--glass-bd);color:var(--txt);cursor:pointer;text-align:left;transition:all .35s var(--ease-snap);margin-bottom:10px;font-family:inherit}
+.opt:hover{border-color:var(--accent);background:rgba(199,125,255,.1);transform:translateY(-2px) scale(1.01);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.opt:active{transform:scale(.98)}
+.opt:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.opt-ico{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-lg);flex-shrink:0;background:rgba(255,255,255,.07);border:1px solid var(--glass-bd)}
+.opt:hover .opt-ico{background:var(--accent);border-color:transparent;box-shadow:0 4px 14px var(--accent-g)}
+.opt-txt{flex:1}
+.opt-txt b{display:block;font-size:var(--fs-base);font-weight:600}
+.opt-txt span{display:block;font-size:var(--fs-sm);color:var(--sub);margin-top:3px}
+.opt-tag{font-size:var(--fs-xs);padding:3px 9px;border-radius:9px;background:var(--accent);color:#fff;font-weight:700;flex-shrink:0}
+
+/* 内联状态(Warp 模式: 可恢复错误在操作附近显示, 不用弹窗) */
+.inline-status{display:none;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:12px;font-size:var(--fs-base);animation:paneIn .35s var(--ease-punch) both}
+.inline-status.show{display:flex}
+.inline-status.info{background:rgba(199,125,255,.1);border:1px solid rgba(199,125,255,.3);color:var(--txt)}
+.inline-status.ok{background:rgba(52,199,89,.1);border:1px solid rgba(52,199,89,.35);color:var(--green)}
+.inline-status.err{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.35);color:var(--red)}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* 主按钮 */
+.btn-go{width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--accent),#9d5cff);color:#fff;font-size:var(--fs-base);font-weight:700;cursor:pointer;font-family:inherit;transition:all .3s var(--ease-snap);margin-top:18px;box-shadow:0 8px 24px var(--accent-g)}
+.btn-go:hover{transform:translateY(-2px) scale(1.01);box-shadow:0 12px 34px var(--accent-g)}
+.btn-go:active{transform:scale(.97)}
+.btn-go:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* 次要链接 */
+.lnk{display:block;text-align:center;margin-top:14px;color:var(--sub);font-size:var(--fs-sm);cursor:pointer;transition:color .2s;background:none;border:none;font-family:inherit}
+.lnk:hover{color:var(--txt)}
+
+/* 导入进度(Nimbus 模式: 骨架屏+实时计数, 不用无限 spinner) */
+.prog-wrap{display:none;margin-top:16px}
+.prog-wrap.show{display:block}
+.prog-row{display:flex;justify-content:space-between;font-size:var(--fs-sm);color:var(--sub);margin-bottom:8px}
+.prog-row b{color:var(--txt)}
+.prog-track{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.prog-fill{height:100%;width:0%;border-radius:4px;background:linear-gradient(90deg,var(--accent),#e0aaff);transition:width .5s var(--ease-power)}
+/* 骨架屏缩略图 */
+.skel-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+.skel{aspect-ratio:1;border-radius:10px;background:linear-gradient(100deg,rgba(255,255,255,.05) 40%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.05) 60%);background-size:200% 100%;animation:sk 1.4s ease infinite}
+@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+
+/* 完成态 */
+.done-ico{width:72px;height:72px;border-radius:50%;background:rgba(52,199,89,.12);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:var(--fs-xl);margin:8px auto 16px;animation:popIn .6s var(--ease-punch) both}
+@keyframes popIn{0%{transform:scale(0)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.done-stats{display:flex;justify-content:center;gap:26px;margin:14px 0 4px}
+.done-stat{text-align:center}
+.done-stat .v{font-size:var(--fs-lg);font-weight:800}
+.done-stat .l{font-size:var(--fs-sm);color:var(--sub);margin-top:2px}
+
+.foot{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.3);font-size:var(--fs-sm);z-index:1}
+</style>
+</head>
+<body>
+
+<div class="wizard">
+  <!-- 品牌 -->
+  <div class="brand">
+    <div class="brand-logo">P</div>
+    <h1>PixivFavSearch</h1>
+    <p>本地收藏搜索 · 快如闪电</p>
+  </div>
+
+  <!-- 步骤指示 -->
+  <div class="steps">
+    <div class="step-dot act" id="sd1"><div class="step-num">1</div><span class="step-lbl">登录</span></div>
+    <div class="step-bar" id="sb1"></div>
+    <div class="step-dot" id="sd2"><div class="step-num">2</div><span class="step-lbl">导入</span></div>
+    <div class="step-bar" id="sb2"></div>
+    <div class="step-dot" id="sd3"><div class="step-num">3</div><span class="step-lbl">数据源</span></div>
+    <div class="step-bar" id="sb3"></div>
+    <div class="step-dot" id="sd4"><div class="step-num">4</div><span class="step-lbl">完成</span></div>
+  </div>
+
+  <!-- 卡片 -->
+  <div class="card">
+
+    <!-- 步骤1: 登录 -->
+    <div class="step-pane on" id="pane1">
+      <h2>连接你的 Pixiv 账号</h2>
+      <p class="desc">选择一种方式登录，收藏数据只保存在本机</p>
+
+      <button class="opt" id="btn-edge" onclick="grabEdge()">
+        <div class="opt-ico">🌐</div>
+        <div class="opt-txt"><b>用 Edge 登录</b><span>自动打开 Edge 登录页，登录后回来再点一次</span></div>
+        <span class="opt-tag">推荐</span>
+      </button>
+
+      <button class="opt" id="btn-webview" onclick="openWebView()">
+        <div class="opt-ico">🔐</div>
+        <div class="opt-txt"><b>在应用内登录</b><span>弹出独立窗口输入账号密码</span></div>
+      </button>
+
+      <div class="inline-status" id="st1"><span class="spin" id="st1-spin"></span><span id="st1-txt"></span></div>
+
+      <button class="lnk" onclick="skipFirstRun()">跳过，先看看界面 →</button>
+    </div>
+
+    <!-- 步骤2: 导入 -->
+    <div class="step-pane" id="pane2">
+      <h2>正在导入收藏</h2>
+      <p class="desc">从 Pixiv 拉取你的全部收藏，请保持网络畅通</p>
+
+      <div class="prog-wrap show" id="prog2">
+        <div class="prog-row"><span id="prog-lbl">准备中…</span><b id="prog-num">0</b></div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      </div>
+
+      <div class="skel-grid" id="skel">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+      </div>
+
+      <div class="inline-status" id="st2"><span id="st2-txt"></span></div>
+
+      <!-- Nimbus 模式: 不阻塞用户 —— 导入在后台跑, 可先逛界面(完成后自动热更新) -->
+      <button class="lnk" id="btn-early" style="display:none;opacity:0;transition:opacity .6s" onclick="goToMain()">导入在后台进行，先去逛逛 →</button>
+      <!-- v1.22.17: 导入失败出口(重试 / 返回上一步 / 跳过先看界面) -->
+      <div id="imp-fail" style="display:none;margin-top:14px;text-align:center">
+        <button class="btn-go" style="margin:0 6px 8px" onclick="startImport()">重试导入</button>
+        <button class="lnk" style="display:inline-block;margin:0 6px 8px" onclick="goStep(1)">返回上一步</button>
+        <button class="lnk" style="display:inline-block;margin:0 6px 8px" onclick="goToMain()">跳过，先看看界面 →</button>
+      </div>
+    </div>
+
+    <!-- 步骤3: 数据源(v1.22.16 插件化: 除 Pixiv 外全部手动添加) -->
+    <div class="step-pane" id="pane3">
+      <h2>添加更多数据源（可选）</h2>
+      <p class="desc">除了 Pixiv，其他数据源都是插件：点「添加」才会出现在标签页里。<b>不添加就只看到 Pixiv</b>（连「全局」标签也不会出现）。</p>
+      <div id="fr-plugins"><div class="desc">加载中…</div></div>
+      <div class="set-desc" id="fr-pl-hint" style="margin-top:12px;font-size:12.5px"></div>
+      <button class="btn-go" onclick="goStep(4)">完成，下一步 →</button>
+      <button class="lnk" onclick="goStep(4)">先不加，直接完成 →</button>
+    </div>
+
+    <!-- 步骤4: 完成 -->
+    <div class="step-pane" id="pane4">
+      <div class="done-ico">✓</div>
+      <h2 style="text-align:center">一切就绪！</h2>
+      <p class="desc" style="text-align:center">缩略图会在后台自动下载，浏览无需等待</p>
+      <div class="done-stats">
+        <div class="done-stat"><div class="v" id="ds-count">0</div><div class="l">收藏作品</div></div>
+        <div class="done-stat"><div class="v" id="ds-tags">0</div><div class="l">收藏夹</div></div>
+      </div>
+      <div class="quick-ref">
+        <div class="qr-t">上手速览 · 三件事</div>
+        <div class="qr-row"><kbd>Ctrl</kbd>+<kbd>滚轮</kbd><span>自由缩放界面（0.8× ~ 1.4×），Ctrl+0 复位</span></div>
+        <div class="qr-row"><kbd>Ctrl</kbd>+<kbd>F</kbd><span>聚焦搜索框。空格 = 都要有，<code>(A|B)</code> = 任一个，<code>-词</code> = 排除</span></div>
+        <div class="qr-row"><kbd>?</kbd><span>随时打开快捷键表 —— 也能改键（设置 → 快捷键）</span></div>
+        <div class="qr-foot">其余问题在「设置 → 帮助与问答」里，都是这个项目真踩过的坑。<br>
+          想改键、想知道某个文件为什么打不开，都在那儿。</div>
+      </div>
+      <button class="btn-go" onclick="goToMain(true)">开始使用（先看新手教程）→</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="foot">PixivFavSearch · 数据仅存本地</div>
+
+<script>
+// ===== 步骤切换 =====
+function goStep(n){
+  if(window.__FR_EDITION==='lite'&&n===3)n=4;
+  for(let i=1;i<=4;i++){
+    document.getElementById('pane'+i).classList.toggle('on', i===n);
+    const d=document.getElementById('sd'+i);
+    d.classList.toggle('act', i===n);
+    d.classList.toggle('done', i<n);
+    if(i<4)document.getElementById('sb'+i).classList.toggle('done', i<n);
+  }
+  if(n===3)renderFrPlugins();
+}
+function setStatus(el, type, txt, spin){
+  const s=document.getElementById(el);
+  s.className='inline-status show '+type;
+  const sp=document.getElementById(el+'-spin');
+  if(sp)sp.style.display=spin?'':'none';
+  document.getElementById(el+'-txt').textContent=txt;
+}
+
+// ===== 步骤1: 登录 =====
+async function grabEdge(){
+  const btn=document.getElementById('btn-edge');
+  btn.disabled=true;
+  setStatus('st1','info','正在连接 Edge…',true);
+  try{
+    const r=await fetch('/api/first-run/edge',{method:'POST'});
+    const j=await r.json();
+    if(j.ok&&j.launched){
+      setStatus('st1','info','🌐 已打开 Edge 登录页 — 登录 Pixiv 后再点一次',false);
+      btn.disabled=false;
+      btn.querySelector('.opt-txt b').textContent='我已在 Edge 登录，读取登录态';
+    }else if(j.ok){
+      setStatus('st1','ok','✓ 登录成功 (uid '+j.uid+')',false);
+      setTimeout(()=>startImport(),600);
+    }else{
+      setStatus('st1','err','✗ '+(j.error||'连接失败'),false);
+      btn.disabled=false;
+    }
+  }catch(e){
+    setStatus('st1','err','✗ 网络错误: '+e.message,false);
+    btn.disabled=false;
+  }
+}
+async function openWebView(){
+  setStatus('st1','info','正在打开登录窗口…',true);
+  try{
+    const r=await fetch('/api/first-run/launch-login',{method:'POST'});
+    const j=await r.json();
+    if(j.ok){
+      setStatus('st1','info','🔐 已打开登录窗口 — 登录后点击「用 Edge 登录」读取（推荐）',false);
+    }else{
+      setStatus('st1','err','✗ '+(j.error||'打开失败'),false);
+    }
+  }catch(e){
+    setStatus('st1','err','✗ '+e.message,false);
+  }
+}
+async function skipFirstRun(){
+  try{
+    await fetch('/api/first-run/skip',{method:'POST'});
+    goToMain();
+  }catch(e){goToMain()}
+}
+function goToMain(withTutorial){location.href=(withTutorial?'/?tutorial=1':'/')}
+
+// ===== 步骤2: 导入(Nimbus 模式: 实时计数 + 骨架屏) =====
+async function startImport(){
+  goStep(2);
+  const _fail=document.getElementById('imp-fail'); if(_fail) _fail.style.display='none';
+  const lbl=document.getElementById('prog-lbl');
+  const num=document.getElementById('prog-num');
+  const fill=document.getElementById('prog-fill');
+  try{
+    const r=await fetch('/api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:'pixiv'})});
+    const j=await r.json();
+    if(!j.ok&&!j.started){throw new Error(j.msg||'启动失败')}
+  }catch(e){
+    setStatus('st2','err','✗ '+e.message,false);
+    if(_fail) _fail.style.display='block';
+    return;
+  }
+  // Nimbus 不阻塞模式: 5 秒后允许提前进入(导入后台继续, 完成后主界面热更新)
+  setTimeout(()=>{
+    const b=document.getElementById('btn-early');
+    if(b&&document.getElementById('pane2').classList.contains('on')){
+      b.style.display='block';
+      requestAnimationFrame(()=>b.style.opacity='1');
+    }
+  },5000);
+  // 轮询进度
+  const iv=setInterval(async()=>{
+    try{
+      const r=await fetch('/api/import-status');
+      const s=await r.json();
+      if(s.cur)lbl.textContent=s.cur;
+      if(s.total>0){
+        // 真实进度: 已导入/总数 + 百分比 + ETA
+        const pct=Math.min(100,Math.floor(s.done/s.total*100));
+        const eta=(s.eta_s>=0)?(' · 剩余 ~'+s.eta_s+' 秒'):'';
+        num.textContent=s.done.toLocaleString()+' / '+s.total.toLocaleString()+' 幅';
+        fill.style.width=pct+'%';
+        lbl.textContent='导入中 '+pct+'%'+eta;
+      }else if(s.count>0){
+        num.textContent=s.count+' 幅';
+        fill.style.width=Math.min(95,s.count/20)+'%';
+      }
+      if(!s.running){
+        clearInterval(iv);
+        if(s.code===0){
+          fill.style.width='100%';
+          finish(s.count);
+        }else{
+          setStatus('st2','err','✗ '+(s.msg||'导入失败'),false);
+          if(_fail) _fail.style.display='block';
+        }
+      }
+    }catch(e){}
+  },1200);
+}
+async function finish(count){
+  // 拉统计填完成页
+  try{
+    const r=await fetch('/api/coltags');
+    const d=await r.json();
+    document.getElementById('ds-tags').textContent=d.total||0;
+  }catch(e){}
+  document.getElementById('ds-count').textContent=(count||0).toLocaleString();
+  // v1.22.17: 内测版(lite)只开放 Pixiv, 跳过「数据源」步骤直接到完成页
+  goStep(window.__FR_EDITION==='lite'?4:3);
+}
+
+/* ===== 步骤3: 数据源插件(手动添加) ===== */
+async function renderFrPlugins(){
+  const box=document.getElementById('fr-plugins');
+  if(!box)return;
+  let d;
+  try{ d=await fetch('/api/plugins').then(function(r){return r.json();}); }
+  catch(e){ box.innerHTML='<div class="desc">加载失败</div>'; return; }
+  const ps=(d.plugins||[]);
+  const row=function(p){
+    const en=!!p.enabled;
+    const isDir=(p.search_type==='dirscan');
+    const kind=isDir?'本地文件夹':((p.favorite_url)?'浏览器登录后抓取':'数据文件');
+    return '<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);margin-bottom:8px">'
+      +'<div style="width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);flex:0 0 auto">'
+      +(p.icon&&p.icon.length<=2?p.icon:'📦')+'</div>'
+      +'<div style="flex:1;min-width:0"><b style="display:block;font-size:14px">'+p.name+'</b>'
+      +'<span style="display:block;font-size:12px;color:rgba(255,255,255,.55);margin-top:2px">'+kind
+      +(p.count?' · 已存 '+p.count+' 条':'')+'</span></div>'
+      +'<button class="btn" data-pid="'+p.id+'" data-on="'+(en?'0':'1')+'" onclick="frToggle(this)" '
+      +'style="padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:'+(en?'rgba(255,255,255,.06)':'linear-gradient(135deg,#c77dff,#8a5cff)')+';color:#fff;font:inherit;font-size:12.5px;font-weight:'+(en?'500':'700')+';cursor:pointer">'
+      +(en?'已添加 · 移除':'＋ 添加')+'</button></div>';
+  };
+  box.innerHTML=ps.map(row).join('')||'<div class="desc">没有可添加的插件</div>';
+  document.getElementById('fr-pl-hint').textContent=
+    '添加后：在「设置 → 数据源」里点「① 打开浏览器登录」→「② 开始抓取」；本地媒体库在那边点「选择文件夹…」关联目录。';
+}
+async function frToggle(btn){
+  const pid=btn.dataset.pid, on=btn.dataset.on==='1';
+  btn.disabled=true;
+  try{
+    const r=await fetch('/api/plugins/save',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id:pid,enabled:on})});
+    const j=await r.json();
+    if(!j.ok){ alert('保存失败: '+(j.error||'')); }
+  }catch(e){ alert('保存失败'); }
+  await renderFrPlugins();
+}
+
+// v1.22.17 内测版(lite): 隐藏「数据源」步骤(第3步)的圆点/连线 + 把第4步的编号改成 3
+function _applyLiteSteps(){
+  if(window.__FR_EDITION!=='lite')return;
+  ['sd3','sb2','sb3'].forEach(function(id){const e=document.getElementById(id);if(e)e.style.display='none';});
+  const n4=document.querySelector('#sd4 .step-num'); if(n4)n4.textContent='3';
+}
+// 启动时检查: 已有 cookie 直接进步骤2 提示可导入
+(async()=>{
+  try{
+    const r=await fetch('/api/first-run/status');
+    const j=await r.json();
+    window.__FR_EDITION=j.edition||'lite';
+    _applyLiteSteps();
+    if(j.cookies_exist&&j.ready){
+      setStatus('st1','ok','✓ 检测到已保存的登录态',false);
+      document.getElementById('btn-edge').querySelector('.opt-txt b').textContent='已登录 — 点击导入收藏';
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

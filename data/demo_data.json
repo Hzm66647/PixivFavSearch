@@ -1,0 +1,386 @@
+[
+ {
+  "id": "900000001",
+  "title": "示例作品 1",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000001",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 2,
+  "createDate": "2024-01-01T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000002",
+  "title": "示例作品 2",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000002",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 3,
+  "createDate": "2024-01-02T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000003",
+  "title": "示例作品 3",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000003",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 4,
+  "createDate": "2024-01-03T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000004",
+  "title": "示例作品 4",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000004",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 1,
+  "createDate": "2024-01-04T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000005",
+  "title": "示例作品 5",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000005",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 2,
+  "createDate": "2024-01-05T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000006",
+  "title": "示例作品 6",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000006",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 3,
+  "createDate": "2024-01-06T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000007",
+  "title": "示例作品 7",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000007",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 4,
+  "createDate": "2024-01-07T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000008",
+  "title": "示例作品 8",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000008",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 1,
+  "createDate": "2024-01-08T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000009",
+  "title": "示例作品 9",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000009",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 2,
+  "createDate": "2024-01-09T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000010",
+  "title": "示例作品 10",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000010",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 3,
+  "createDate": "2024-01-10T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000011",
+  "title": "示例作品 11",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000011",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 4,
+  "createDate": "2024-01-11T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000012",
+  "title": "示例作品 12",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000012",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 1,
+  "createDate": "2024-01-12T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000013",
+  "title": "示例作品 13",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000013",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 2,
+  "createDate": "2024-01-13T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000014",
+  "title": "示例作品 14",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000014",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 3,
+  "createDate": "2024-01-14T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000015",
+  "title": "示例作品 15",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000015",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 4,
+  "createDate": "2024-01-15T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000016",
+  "title": "示例作品 16",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000016",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 1,
+  "createDate": "2024-01-16T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000017",
+  "title": "示例作品 17",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000017",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 2,
+  "createDate": "2024-01-17T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000018",
+  "title": "示例作品 18",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000018",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 3,
+  "createDate": "2024-01-18T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000019",
+  "title": "示例作品 19",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000019",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 4,
+  "createDate": "2024-01-19T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000020",
+  "title": "示例作品 20",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000020",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 1,
+  "createDate": "2024-01-20T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000021",
+  "title": "示例作品 21",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000021",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 2,
+  "createDate": "2024-01-21T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000022",
+  "title": "示例作品 22",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000022",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 3,
+  "createDate": "2024-01-22T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000023",
+  "title": "示例作品 23",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000023",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 4,
+  "createDate": "2024-01-23T12:00:00+09:00",
+  "aiType": 0
+ },
+ {
+  "id": "900000024",
+  "title": "示例作品 24",
+  "illustType": 0,
+  "url": "https://i.pximg.net/c/250x250_80_a2/img-master/img/demo/demo.jpg",
+  "tags": [
+   "示例标签"
+  ],
+  "userId": "900000024",
+  "userName": "示例画师",
+  "width": 1200,
+  "height": 1200,
+  "pageCount": 1,
+  "createDate": "2024-01-24T12:00:00+09:00",
+  "aiType": 0
+ }
+]

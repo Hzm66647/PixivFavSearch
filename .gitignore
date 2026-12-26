@@ -1,0 +1,31 @@
+# 用户自己的收藏数据（不上传 GitHub）
+data/*.json
+!data/demo_data.json
+
+# 缩略图缓存
+data/thumbs/
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 便携 Python 运行时
+python/
+
+# PyInstaller 构建产物（exe 走 GitHub Release，不进仓库）
+build/
+dist/
+# spec 例外: README 指示用户用 `PyInstaller PixivFavSearch.spec` 编译,
+# 不纳入版本管理会导致克隆者无法构建
+*.spec
+!PixivFavSearch.spec
+
+# 环境/系统文件
+Thumbs.db
+.DS_Store
+*.log
+# 验收/临时文件(不入库)
+_accept/
+*.bak_*
